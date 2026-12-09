@@ -5,6 +5,8 @@ import Navigation from './components/Navigation'
 import CatalogPage from './pages/CatalogPage'
 import NotFoundPage from './pages/NotFoundPage'
 import FavoritesPage from './pages/FavoritesPage'
+import ProductPage from './pages/ProductPage'
+import RequestState from './components/RequestState'
 
 export default function App() {
     const [products, setProducts] = useState<Product[]>([])
@@ -12,6 +14,8 @@ export default function App() {
     const [error, setError] = useState(false)
 
     const [favoriteIds, setFavoriteIds] = useState<number[]>([])
+
+    const [catalogResetKey, setCatalogResetKey] = useState(0)
 
     useEffect(() => {
         async function loadProducts() {
@@ -46,31 +50,28 @@ export default function App() {
         favoriteIds.includes(product.id)
     )
 
-    if (loading) {
+    if (loading || error) {
         return (
-            <main className="mx-auto max-w-4xl p-6">
-                <p>Загрузка товаров…</p>
-            </main>
-        )
-    }
-
-    if (error) {
-        return (
-            <main className="mx-auto max-w-4xl p-6">
-                <p>Не удалось загрузить товары</p>
+            <main className="mx-auto max-w-5xl p-6">
+                <RequestState loading={loading} error={error} />
             </main>
         )
     }
 
     return (
         <main className="mx-auto max-w-5xl p-6">
-            <Navigation favoritesCount={favoriteIds.length} />
+            <Navigation
+                favoritesCount={favoriteIds.length}
+                onCatalogClick={() => setCatalogResetKey(previous => previous + 1)}
+            />
 
             <Routes>
+
                 <Route
                     path="/"
                     element={
                         <CatalogPage
+                            key={catalogResetKey}
                             products={products}
                             favoriteIds={favoriteIds}
                             onToggleFavorite={toggleFavorite}
@@ -87,6 +88,11 @@ export default function App() {
                             onToggleFavorite={toggleFavorite}
                         />
                     }
+                />
+
+                <Route
+                    path="/products/:id"
+                    element={<ProductPage products={products} />}
                 />
 
                 <Route

@@ -1,5 +1,6 @@
 
 import type { Product } from '../types'
+import { Link } from 'react-router-dom'
 
 interface ProductCardProps {
     product: Product
@@ -22,9 +23,14 @@ export default function ProductCard({
                 Категория: {product.category}
             </p>
 
-            <p className="mt-2 font-medium text-gray-900">
-                Цена: {product.price}
-            </p>
+            <h2 className="text-lg font-semibold text-gray-900">
+                <Link
+                    to={`/products/${product.id}`}
+                    className="text-blue-700 underline"
+                >
+                    {product.title}
+                </Link>
+            </h2>
 
             <button
                 type="button"
